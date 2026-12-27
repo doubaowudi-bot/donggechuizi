@@ -1254,7 +1254,7 @@
       id: id(),
       ownerName: draft.ownerName.trim(),
       ownerAvatar: draft.ownerAvatar,
-      signature: draft.signature.trim(),
+      signature: "",
       questions: structuredClone(draft.questions),
       bonus: {
         prompt: BONUS_PROMPT,
@@ -1269,7 +1269,7 @@
         item.id,
         item.ownerName,
         item.ownerAvatar,
-        item.signature,
+        "",
         item.questions.map((question) => [
           CATS.indexOf(question.category),
           question.prompt,
@@ -1285,7 +1285,7 @@
       ...question.options,
       question.answer,
     ]);
-    return [2, item.id, item.ownerName, item.ownerAvatar, item.signature, qs];
+    return [2, item.id, item.ownerName, item.ownerAvatar, "", qs];
   }
   const bytesToBase64Url = (bytes) => {
     let binary = "";
@@ -1508,11 +1508,11 @@
           item.id,
           item.ownerName,
           photo,
-          item.signature,
+          "",
           questions,
           item.bonus.answer,
         ]
-      : [3, item.id, item.ownerName, photo, item.signature, questions];
+      : [3, item.id, item.ownerName, photo, "", questions];
   }
   function decodeCompactData(data) {
     if (
@@ -1928,7 +1928,7 @@
     );
     writeId(w, item.id);
     w.str(item.ownerName);
-    w.str(item.signature || "");
+    w.str("");
     if (avatarKind === 2 || avatarKind === 3) w.bytes(thumb);
     for (const question of item.questions) {
       const answer = question.answer & 7;
@@ -2463,15 +2463,15 @@
     const data = answering ? answerDraft : draft;
     return `${header(answering ? "接过试卷" : "准备出题", answering ? "ladder" : "home")}
      <h1 class="big-heading">${answering ? "这次，你来猜。" : "先签个名。"}</h1>
-     <p class="intro">${answering ? `猜猜 ${esc(q.ownerName)} 会怎么选。` : "让朋友一眼认出你的卷子。"}</p>${answering && q?.signature ? `<p class="friend-note"><b>给朋友的留言</b>${esc(q.signature)}</p>` : ""}
+     <p class="intro">${answering ? `猜猜 ${esc(q.ownerName)} 会怎么选。` : "让朋友一眼认出你的卷子。"}</p>
+     <p class="guide">${answering ? "填昵称、选头像，点「开始猜题」" : "填昵称、选头像，点「去出题」"}</p>
      <form class="identity-card" id="identity-form">
        <label class="input-wrap"><span class="field-label">${answering ? "答题昵称" : "你的昵称"}</span><input class="input" id="person-name" maxlength="24" autocomplete="nickname" placeholder="朋友怎么叫你？" value="${esc(answering ? data.nickname : data.ownerName)}" required></label>
        <button class="avatar-picker" type="button" data-action="photo" aria-label="更换头像">${avatar(data.avatar || data.ownerAvatar)}<span>更换头像</span>${icon("right")}</button>
-       ${answering ? "" : `<label class="input-wrap"><span class="field-label">给朋友留句话 <span class="optional">选填</span></span><input class="input" id="person-signature" maxlength="64" placeholder="猜不中，请我喝奶茶。" value="${esc(draft.signature)}"></label>`}
      </form><div class="action-bar">${primary(answering ? "开始猜题" : "去出题", "identity-next")}</div>`;
   }
-  function questionActions(label, action, disabled = false) {
-    return `<div class="action-bar">${state.index > 0 ? `<button class="secondary" data-action="previous" aria-label="上一题">${icon("left")}</button>` : ""}${primary(label, action, disabled)}</div>`;
+  function questionActions(label, action, disabled = false, guide = "") {
+    return `${guide ? `<p class="guide guide-step">${guide}</p>` : ""}<div class="action-bar">${state.index > 0 ? `<button class="secondary" data-action="previous" aria-label="上一题">${icon("left")}</button>` : ""}${primary(label, action, disabled)}</div>`;
   }
   // ---- Account = the name and avatar a person filled in ----
   // Someone whose filled name and avatar are the creator's name and avatar is
@@ -2731,7 +2731,7 @@
     const item = creating ? draft.questions[i] : q.questions[i],
       selected = creating ? item.answer : preview ? -1 : answerDraft.answers[i];
     const last = i === 9 && !creating && !q.bonus;
-    return `${questionHead(mode)}<section class="question-paper" aria-labelledby="question-title">${(mode === "answer" || mode === "review" || mode === "preview") && q?.signature ? `<p class="friend-note"><b>给朋友的留言</b>${esc(q.signature)}</p>` : ""}
+    return `${questionHead(mode)}<section class="question-paper" aria-labelledby="question-title">
      <div class="question-top"><span class="category">${(() => {
        const t = item.type === "boolean" ? "判断题" : "选择题";
        return item.category && item.category !== t
@@ -2741,7 +2741,7 @@
        ${preview ? "<span>仅预览</span>" : `<span id="answer-status" role="status">已选 ${questionState(mode).count} / 10 题</span>`}</div>
      <h1 class="question-prompt" id="question-title">${friendStem(item.prompt, mode)}</h1>${choices(item, selected, mode)}
      ${creating ? `<div class="question-tools">${item.type === "boolean" ? "" : `<button class="tool-btn" data-action="options">${icon("plus")}备选</button>`}<button class="tool-btn" data-action="edit">${icon("edit")}编辑</button></div>` : ""}</section>
-     ${questionActions(last ? (preview ? "结束预览" : "交卷") : i === 9 ? "去附加题" : "下一题", preview && last ? "ready" : "next", !preview && selected < 0)}`;
+     ${questionActions(last ? (preview ? "结束预览" : "交卷") : i === 9 ? "去附加题" : "下一题", preview && last ? "ready" : "next", !preview && selected < 0, creating ? (selected < 0 ? "点一个选项，作为你的答案" : "选好了，点「" + (i === 9 ? "去附加题" : "下一题") + "」") : selected < 0 ? "点一个选项，猜 TA 会选哪个" : "选好了，点「" + (last ? "交卷" : i === 9 ? "去附加题" : "下一题") + "」")}`;
   }
   function bonusView(mode) {
     const creating = mode === "create",
@@ -2751,22 +2751,22 @@
         : preview
           ? ""
           : answerDraft.bonusAnswer;
-    return `${questionHead(mode)}<section class="question-paper bonus-paper" aria-labelledby="question-title">${(mode === "answer" || mode === "review" || mode === "preview") && q?.signature ? `<p class="friend-note"><b>给朋友的留言</b>${esc(q.signature)}</p>` : ""}
+    return `${questionHead(mode)}<section class="question-paper bonus-paper" aria-labelledby="question-title">
      <div class="question-top"><span class="category">附加题 · ${creating ? "必填" : preview ? "仅预览" : "选填"}</span><span id="bonus-status" aria-live="polite">${Array.from(normalizeText(value)).length} / 4 字</span></div>
      <h1 class="question-prompt" id="question-title">${friendStem(BONUS_PROMPT, mode)}</h1>
      <label class="bonus-field"><span class="field-label">${creating ? "选一个，或自己写四个字" : "选一个，或写下四字答案"}</span><input class="input bonus-input" id="bonus-answer" value="${esc(value)}" maxlength="80" autocomplete="off" placeholder="刚好四个字" aria-label="${creating ? "我的四字描述" : "附加题答案"}" aria-describedby="bonus-status" ${preview ? "disabled" : ""}></label>
      <div class="preset-chips" aria-label="四字描述备选">${BONUS_PRESETS.map((preset, index) => `<button class="preset-chip ${normalizeText(value) === preset ? "selected" : ""}" data-bonus-preset="${index}" aria-pressed="${normalizeText(value) === preset}" ${preview ? "disabled" : ""}>${preset}</button>`).join("")}</div>
      ${!creating && !preview ? '<button class="tool-btn" data-action="skip-bonus">跳过附加题，直接交卷</button>' : ""}</section>
-     ${questionActions(creating ? "封好卷子" : preview ? "结束预览" : "交卷看批改", preview ? "ready" : "next", creating ? !validBonusAnswer(value) : !preview && Boolean(normalizeText(value)) && !validBonusAnswer(value))}`;
+     ${questionActions(creating ? "封好卷子" : preview ? "结束预览" : "交卷看批改", preview ? "ready" : "next", creating ? !validBonusAnswer(value) : !preview && Boolean(normalizeText(value)) && !validBonusAnswer(value), creating ? "选一个，或自己写四个字，再点「封好卷子」" : "附加题可不答，答完或跳过后交卷")}`;
   }
   function readyView() {
-    return `<div class="ready-view"><div class="ready-envelope" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper">${avatar(q.ownerAvatar)}<b class="envelope-name${Array.from(q.ownerName).length > 16 ? " xlong" : Array.from(q.ownerName).length > 8 ? " long" : ""}">${esc(q.ownerName)} 的卷子</b><small>${q.bonus ? "十 道 正 题 ＋ 附 加 题" : "共 十 道 题"}</small></span><span class="envelope-front"></span><span class="seal">${icon("check")}</span></div><h1>卷子封好，等人来猜。</h1><p class="owner-note">${esc(q.signature || "祝你期末不挂科，也祝你猜得懂我。")}</p>${primary("邀请朋友来猜", "share")}<button class="mini-link" data-action="ladder">查看天梯${icon("upRight")}</button></div>`;
+    return `<div class="ready-view"><div class="ready-envelope" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper">${avatar(q.ownerAvatar)}<b class="envelope-name${Array.from(q.ownerName).length > 16 ? " xlong" : Array.from(q.ownerName).length > 8 ? " long" : ""}">${esc(q.ownerName)} 的卷子</b><small>${q.bonus ? "十 道 正 题 ＋ 附 加 题" : "共 十 道 题"}</small></span><span class="envelope-front"></span><span class="seal">${icon("check")}</span></div><h1>卷子封好，等人来猜。</h1><p class="owner-note">祝你期末不挂科，也祝你猜得懂我。</p>${primary("邀请朋友来猜", "share")}<p class="guide">点「邀请朋友来猜」，把海报或链接发给朋友</p><button class="mini-link" data-action="ladder">查看天梯${icon("upRight")}</button></div>`;
   }
   function ladderView() {
     const rows = attempts(),
       last = latest(),
       hasBonus = Boolean(q.bonus);
-    return `${header("默契天梯", "home")}<div class="ticket-head">${avatar(q.ownerAvatar)}<span><strong>${esc(q.ownerName)} 的卷子</strong>${q.signature ? "" : "<small>猜猜 TA 在想什么</small>"}</span><span class="badge">${hasBonus ? "10 题＋附加题" : "10 题"}</span></div>${q.signature ? `<p class="friend-note"><b>给朋友的留言</b>${esc(q.signature)}</p>` : ""}<h1 class="ladder-title">不挂科天梯${icon("upRight")}</h1>${last ? `<p class="ladder-sub">${esc(scoreSummary(last))} · ${tiers[tier(last.score)]}</p>` : ""}<div class="ladder">${tiers
+    return `${header("默契天梯", "home")}<div class="ticket-head">${avatar(q.ownerAvatar)}<span><strong>${esc(q.ownerName)} 的卷子</strong><small>猜猜 TA 在想什么</small></span><span class="badge">${hasBonus ? "10 题＋附加题" : "10 题"}</span></div><h1 class="ladder-title">不挂科天梯${icon("upRight")}</h1>${last ? `<p class="ladder-sub">${esc(scoreSummary(last))} · ${tiers[tier(last.score)]}</p>` : ""}<div class="ladder">${tiers
       .map((name, i) => {
         const members = rows.filter((x) => tier(x.score) === i),
           member = members.find((x) => x.id === last?.id) || members[0];
@@ -2774,7 +2774,7 @@
       })
       .join(
         "",
-      )}</div><div class="post-actions">${quizIsMine() ? `${primary("邀请朋友来猜", "share")}<button class="mini-link" data-action="ready">返回我的卷子</button>` : last ? `${primary("我也要出题", "new-quiz")}<div class="two-buttons"><button class="secondary" data-action="result">${attemptHere() ? "我的答卷" : "最近答卷"}</button><button class="secondary" data-action="share">${icon("share")}分享卷子</button></div><button class="tool-btn" data-action="retry">${answerInProgress() ? "继续答题" : "再猜一次"}</button><button class="secondary" data-action="other-person">换个人答题</button>` : primary("去答题", "start-answer")}</div>`;
+      )}</div><div class="post-actions">${quizIsMine() ? `<p class="guide">${rows.length ? "朋友的成绩在上面，点「邀请朋友来猜」继续邀请" : "还没有人答题，点「邀请朋友来猜」发给朋友"}</p>${primary("邀请朋友来猜", "share")}<button class="mini-link" data-action="ready">返回我的卷子</button>` : last ? `<p class="guide">看对错点「${attemptHere() ? "我的答卷" : "最近答卷"}」，出自己的卷子点「我也要出题」</p>${primary("我也要出题", "new-quiz")}<div class="two-buttons"><button class="secondary" data-action="result">${attemptHere() ? "我的答卷" : "最近答卷"}</button><button class="secondary" data-action="share">${icon("share")}分享卷子</button></div><div class="two-buttons"><button class="secondary" data-action="retry">${answerInProgress() ? "继续答题" : "再猜一次"}</button><button class="secondary" data-action="other-person">换个人答题</button></div>` : `<p class="guide">点「去答题」，猜猜 TA 会怎么选</p>${primary("去答题", "start-answer")}`}</div>`;
   }
   function resultView() {
     const score = attempt.score,
@@ -2792,7 +2792,7 @@
               : "下次见面，多聊几句吧。";
     return `${header("试卷已批改", "ladder")}<section class="result-ticket">
      <h1 class="result-name">${esc(q.ownerName)} 的默契成绩单</h1><div class="score-number">${score * 10}<small>分</small></div>
-     <p class="result-quote">${line}</p>${q?.signature ? `<p class="friend-note"><b>给朋友的留言</b>${esc(q.signature)}</p>` : ""}<div class="result-bottom"><strong>正题猜中 ${base} / 10</strong><span>点题号看批改</span></div>
+     <p class="result-quote">${line}</p><div class="result-bottom"><strong>正题猜中 ${base} / 10</strong><span>点题号看批改</span></div>
      <nav class="result-dots" aria-label="逐题查看批改">${attempt.answers
        .map((a, i) => {
          const right = a === q.questions[i].answer;
@@ -2800,7 +2800,7 @@
        })
        .join("")}</nav>
      ${q.bonus ? `<button class="bonus-result" data-review="10">附加题<strong>${attempt.bonusCorrect ? "答对 · 最终满分" : normalizeText(attempt.bonusAnswer) ? "未猜中" : "已跳过"}</strong>${icon("right")}</button>` : ""}
-     </section><div class="post-actions">${primary("回天梯看位置", "ladder")}${quizIsMine() ? "" : `<button class="secondary" data-action="send-result">${icon("share")}把成绩发给出题人</button>`}<p class="status-line">${tiers[tier(score)]} · 第 ${rank} 名</p></div>`;
+     </section><div class="post-actions"><p class="guide">点上面的题号，看每一题的批改</p>${primary("回天梯看位置", "ladder")}${quizIsMine() ? "" : `<button class="secondary" data-action="send-result">${icon("share")}把成绩发给出题人</button>`}<p class="status-line">${tiers[tier(score)]} · 第 ${rank} 名</p></div>`;
   }
   function reviewView() {
     const i = state.index,
@@ -2808,7 +2808,7 @@
       item = bonus ? q.bonus : q.questions[i],
       chosen = bonus ? normalizeText(attempt.bonusAnswer) : attempt.answers[i],
       correct = bonus ? attempt.bonusCorrect : chosen === item.answer;
-    return `${questionHead("review")}<section class="question-paper">${q?.signature ? `<p class="friend-note"><b>给朋友的留言</b>${esc(q.signature)}</p>` : ""}<div class="question-top"><span class="category">${
+    return `${questionHead("review")}<section class="question-paper"><div class="question-top"><span class="category">${
       bonus
         ? "附加题"
         : (() => {
@@ -2821,7 +2821,7 @@
      <h1 class="question-prompt">${friendStem(item.prompt, "review")}</h1>
      ${bonus ? `<p class="bonus-review-answer">你猜的 <strong>${esc(chosen || "已跳过")}</strong></p><p class="bonus-review-answer">TA 会选 <strong>${esc(item.answer)}</strong></p>` : choices(item, chosen, "review")}</section>
      ${bonus ? `<p class="review-caption">正题猜中 ${baseScoreFor(attempt)} / 10，${correct ? "附加题答对，最终 100 分。" : "保留正题分数。"}</p>` : ""}
-     ${questionActions(bonus || (i === 9 && !q.bonus) ? "回到成绩单" : i === 9 ? "查看附加题" : "下一题", bonus || (i === 9 && !q.bonus) ? "result" : "next")}`;
+     ${questionActions(bonus || (i === 9 && !q.bonus) ? "回到成绩单" : i === 9 ? "查看附加题" : "下一题", bonus || (i === 9 && !q.bonus) ? "result" : "next", false, "红色是猜错的，绿色是猜中的")}`;
   }
   function libTime(value) {
     const d = new Date(Number(value) || 0);
@@ -2872,7 +2872,7 @@
        <h2>月亮今晚开便利店，<br>你想买什么？</h2>
        <div class="demo-options">${["一罐好梦", "一份勇气", "一小时幸运", "一张传送票"].map((text, i) => `<span class="demo-option ${i === 3 ? "selected" : ""}"><b>${L[i]}</b>${text}</span>`).join("")}</div>
        <div class="demo-caption">我选好了。<strong>换你来猜 ${icon("check")}</strong></div></section>
-     <p class="tiny-flow">你出题 ${icon("right")} 朋友猜 ${icon("right")} 看默契</p>
+     <p class="tiny-flow">你出题 ${icon("right")} 朋友猜 ${icon("right")} 看默契</p><p class="guide">出题点「出一份卷子」，答题点「接朋友的卷子」</p>
      <div class="home-actions">${unfinishedDraft() ? primary("继续出题", "begin") : draftIsSealed() || homeShowsSealed() ? primary("查看我的卷子", "begin") : primary(started ? "继续出题" : "出一份卷子", "begin")}<button class="secondary" data-action="import">接朋友的卷子${icon("upRight")}</button></div>`;
   }
   function render() {
@@ -2979,7 +2979,8 @@
       presets = optionChoices(index);
     sheet(
       "点选备选，加入选项",
-      `<p class="sheet-note">现在有 ${selected.length} 个选项：${esc(selected.join("、"))}。点下面的备选可以加进来，最多 4 个。想删掉或改写选项，用下面的“编辑题干或选项”。</p>${presets.length ? `<div class="option-preset-list">${presets.map((value, presetIndex) => { const has = selected.some((item) => normalizeText(item) === normalizeText(value)); return `<button class="bank-item option-preset ${has ? "selected" : ""}" data-option-preset="${presetIndex}" aria-pressed="${has}" ${has || selected.length >= 4 ? "disabled" : ""}><span>${esc(value)}${has ? "（已在选项里）" : ""}</span>${icon(has ? "check" : "plus")}</button>`; }).join("")}</div>` : '<p class="sheet-note">这一题暂时没有预设备选。</p>'}<div class="sheet-footer-actions"><button class="secondary" data-action="edit">${icon("edit")}编辑题干或选项</button><button class="primary" data-action="close-sheet">完成</button></div>`,
+      `<p class="sheet-note">现在有 ${selected.length} 个选项：${esc(selected.join("、"))}。点下面的备选可以加进来，最多 4 个。想删掉或改写选项，用下面的“编辑题干或选项”。</p>${presets.length ? `<div class="option-preset-list">${presets.map((value, presetIndex) => { const has = selected.some((item) => normalizeText(item) === normalizeText(value)); return `<button class="bank-item option-preset ${has ? "selected" : ""}" data-option-preset="${presetIndex}" aria-pressed="${has}" ${has || selected.length >= 4 ? "disabled" : ""}><span>${esc(value)}${has ? "（已在选项里）" : ""}</span>${icon(has ? "check" : "plus")}</button>`; }).join("")}</div>` : '<p class="sheet-note">这一题暂时没有预设备选。</p>'}`,
+      '<div class="sheet-footer-actions sheet-pinned"><button class="secondary" data-action="edit">' + icon("edit") + '编辑题干或选项</button><button class="primary" data-action="close-sheet">完成</button></div>',
     );
   }
   function avatarSheet() {
@@ -3073,15 +3074,6 @@
     text("出题人", 131, 158, 16);
     text(fit(item.ownerName, 222, 24, 700), 182, 162, 24, 700);
     text(fit("答题人　朋友的你", 145, 16, 500), 435, 158, 16, 500);
-    text("签名", 57, 229, 14, 700, "#596662");
-    text(
-      fit(item.signature || "猜我会选什么，顺便祝你不挂科。", 452, 14, 400),
-      99,
-      229,
-      14,
-      400,
-      "#596662",
-    );
     ctx.restore();
     // Fill the template frame's inner square. No quiet-zone padding and no extra white border.
     const x = 784,
@@ -3905,6 +3897,16 @@
       });
       const next = $("[data-action=next]");
       if (next) next.disabled = false;
+      const stepGuide = $(".guide-step");
+      if (stepGuide && next) {
+        const lastQ = i === 9 && !q?.bonus;
+        stepGuide.textContent =
+          "选好了，点「" +
+          (state.page === "create"
+            ? i === 9 ? "去附加题" : "下一题"
+            : lastQ ? "交卷" : i === 9 ? "去附加题" : "下一题") +
+          "」";
+      }
       refreshProgress();
       return;
     }
@@ -4069,10 +4071,6 @@
         draft.ownerName = event.target.value;
         saveDraft();
       }
-    }
-    if (event.target.id === "person-signature") {
-      draft.signature = event.target.value;
-      saveDraft();
     }
     if (event.target.id === "bonus-answer") {
       const value = event.target.value;

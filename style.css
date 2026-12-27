@@ -351,8 +351,6 @@ textarea { resize: vertical; min-height: 6em; }
   button:active:not(:disabled) { transform: none; }
 }
 
-.friend-note{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--pale,#f6ecfb);color:var(--ink,#2b2140);font-size:.9375rem;line-height:1.5}
-.friend-note b{display:block;margin-bottom:2px;font-size:.8125rem;color:var(--primary,#78539b)}
 
 .question-prompt .owner-name { color: var(--accent); }
 
@@ -370,3 +368,105 @@ textarea { resize: vertical; min-height: 6em; }
 .tier-place strong { min-width: 0; flex: 0 1 auto; overflow-wrap: anywhere; text-align: right; line-height: 1.2; }
 .tier-place small, .tier-place .me-mark, .tier-place .avatar { flex: none; }
 .library-copy small.library-summary { display: block; opacity: .8; }
+
+/* fix21: no notes, every button fully on screen, short guides */
+.guide { color: var(--primary-edge); font-size: .875rem; font-weight: 600; text-align: center; line-height: 1.4; margin: 2px 0; }
+.guide-step { margin: auto calc(-1 * var(--gutter)) 0; padding: 6px var(--gutter) 0; position: sticky; bottom: 0; }
+.guide-step + .action-bar { margin-top: 0; }
+button.primary:not(:disabled) { box-shadow: 0 4px 0 var(--primary-edge), 0 0 0 3px #78539b2e; }
+.post-actions .secondary { min-height: 48px; }
+@media (max-width: 640px), (max-height: 960px) {
+  .topbar { min-height: 46px; padding-block: 2px; }
+  .app-footer button { min-height: 38px; }
+  .step-head { min-height: 44px; margin-bottom: 4px; }
+  .progress { margin: 4px 0 8px; }
+  [data-page=home] { gap: 8px; padding-block: 6px 8px; }
+  .home-title { font-size: 2rem; }
+  .home-mascots .avatar { width: 52px; margin-bottom: 18px; }
+  .demo-paper { padding-block: 10px 8px; }
+  .demo-paper h2 { margin-block: 8px; font-size: 1.125rem; }
+  .demo-options { gap: 6px 4px; }
+  .demo-caption { margin-top: 8px; padding-top: 6px; }
+  .big-heading { margin: 6px 0 4px; font-size: 1.75rem; }
+  .intro { margin-bottom: 8px; }
+  .identity-card { gap: 12px; }
+  .question-paper { padding: 12px 14px; }
+  .question-prompt { font-size: 1.1875rem; margin: 8px 0 10px; }
+  .choices { gap: 7px; }
+  .choice { min-height: 46px; padding: 7px 10px; font-size: 1rem; }
+  .boolean-choices .choice { min-height: 76px; }
+  .question-tools { margin: 6px 0 -4px; padding-top: 2px; }
+  .action-bar { padding-block: 8px; }
+  .action-bar .primary, .post-actions .primary, .home-actions .primary, .home-actions .secondary { min-height: 48px; padding-block: 8px; }
+  .preset-chips { gap: 6px; margin-top: 8px; }
+  .preset-chip { padding: 5px 10px; min-height: 40px; }
+  .bonus-paper .tool-btn { margin-top: 4px; }
+  .bonus-field { gap: 4px; }
+  .ladder-title { margin-top: 6px; font-size: 1.5rem; }
+  .ladder-sub { margin: 2px 0 6px; }
+  .ticket-head { padding-block: 2px; }
+  .tier { min-height: 44px; padding: 3px 10px; }
+  .ladder { padding: 3px 6px; }
+  .post-actions { margin-top: 8px; padding-bottom: 6px; gap: 7px; }
+  .ready-view { padding: 8px 0; }
+  .ready-envelope { width: min(210px, 80%); margin-bottom: 10px; }
+  .owner-note { margin-bottom: 12px; }
+  .result-ticket { padding: 12px 14px; }
+  .score-number { font-size: 3.25rem; margin-block: 0; }
+  .result-quote { margin-bottom: 6px; }
+  .result-bottom { padding: 8px 0 6px; }
+  .result-dots button { min-height: 44px; }
+  .bonus-result { margin-top: 8px; padding-top: 8px; }
+  .tabs { margin: 6px 0 10px; }
+}
+@media (max-height: 680px) {
+  .home-title { font-size: 1.75rem; }
+  .demo-paper h2 { font-size: 1rem; margin-block: 4px; }
+  .tier { min-height: 40px; }
+  .score-number { font-size: 2.75rem; }
+  .question-prompt { font-size: 1.0625rem; }
+  .choice { min-height: 42px; padding: 5px 10px; }
+  .guide { font-size: .8125rem; }
+}
+@media (max-width: 640px), (max-height: 960px) {
+  .tier { min-height: 38px; }
+  .tier-label small { display: inline; margin: 0 0 0 6px; }
+  .tier-place .avatar { width: 28px; height: 28px; }
+  .step-head .back-btn { min-height: 42px; }
+}
+@media (max-height: 680px) {
+  .step-head { min-height: 40px; margin-bottom: 2px; }
+  .step-head .back-btn, .step-head .counter { min-height: 40px; }
+  .ticket-head .avatar { width: 36px; height: 36px; }
+  .ladder-title { margin-top: 2px; font-size: 1.375rem; }
+  .tier { min-height: 34px; padding-block: 1px; }
+  .post-actions { margin-top: 6px; gap: 6px; }
+  .post-actions .primary, .post-actions .secondary { min-height: 42px; padding-block: 5px; }
+  .result-dots button { min-height: 40px; }
+  .result-ticket { padding: 8px 12px; }
+  .bonus-result { margin-top: 4px; padding-top: 4px; }
+  .score-number { font-size: 2.5rem; }
+}
+@media (max-height: 620px) {
+  .topbar { min-height: 42px; }
+  .tier { min-height: 31px; }
+  .ladder-sub { margin: 0 0 3px; }
+  .post-actions .primary, .post-actions .secondary { min-height: 40px; }
+  .guide { margin: 0; }
+}
+
+.sheet-pinned { flex: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); gap: 7px; }
+.sheet-pinned button { min-height: 46px; }
+@media (max-height: 700px) {
+  .sheet .sheet-note { font-size: .8125rem; margin-top: 4px; }
+  .option-preset-list { gap: 6px; }
+  .option-preset { padding: 8px 10px; min-height: 40px; }
+  .sheet-pinned button { min-height: 42px; padding-block: 6px; }
+}
+@media (max-height: 780px) {
+  .sheet .sheet-note { font-size: .8125rem; line-height: 1.35; margin-top: 2px; }
+  .option-preset-list { gap: 5px; }
+  .option-preset { padding: 6px 10px; min-height: 36px; font-size: .9375rem; }
+  .sheet-pinned { margin-top: 6px; padding-top: 6px; gap: 6px; }
+  .sheet-pinned button { min-height: 42px; padding-block: 5px; }
+}
