@@ -2704,7 +2704,8 @@
     if (!friendFacing(mode)) return esc(text);
     const name = String(q.ownerName).trim();
     const rest = friendRest(text);
-    const gap = rest && !/^[的地得，。？！、；：,.?!]/.test(rest) ? " " : "";
+    // Every friend-facing question keeps one space between the creator name and the rest.
+    const gap = rest ? " " : "";
     const body = esc(rest).replace(/描述/g, '<span class="nowrap">描述</span>');
     return `<span class="owner-name">${esc(name)}</span>${rest ? gap + body : ""}`;
   }
@@ -3294,18 +3295,43 @@
       }
     }
   }
+  function knownPerson() {
+    if (store.profile && String(store.profile.nickname || "").trim())
+      return {
+        nickname: String(store.profile.nickname).trim().slice(0, 24),
+        avatar: validAvatar(store.profile.avatar) ? store.profile.avatar : "",
+      };
+    const accounts = readAccounts();
+    const recent = accounts.find((a) => a && String(a.nickname || "").trim());
+    if (recent)
+      return {
+        nickname: String(recent.nickname).trim().slice(0, 24),
+        avatar: validAvatar(recent.avatar) ? recent.avatar : "",
+      };
+    if (store.draft && String(store.draft.ownerName || "").trim())
+      return {
+        nickname: String(store.draft.ownerName).trim().slice(0, 24),
+        avatar: validAvatar(store.draft.ownerAvatar) ? store.draft.ownerAvatar : "",
+      };
+    return null;
+  }
   function prepareAnswer() {
     const old = store.answerDrafts[q.id];
+    const known = old?.freshPerson ? null : knownPerson();
     answerDraft = {
       nickname:
-        typeof old?.nickname === "string"
+        typeof old?.nickname === "string" && old.nickname.trim()
           ? old.nickname.slice(0, 24)
-          : String(store.profile?.nickname || "").slice(0, 24),
+          : old?.freshPerson
+            ? ""
+            : String(known?.nickname || "").slice(0, 24),
       avatar: validAvatar(old?.avatar)
         ? old.avatar
-        : validAvatar(store.profile?.avatar)
-          ? store.profile.avatar
-          : "",
+        : old?.freshPerson
+          ? ""
+          : validAvatar(known?.avatar)
+            ? known.avatar
+            : "",
       answers:
         Array.isArray(old?.answers) && old.answers.length === 10
           ? old.answers.map((a, i) =>
@@ -3322,6 +3348,8 @@
         ? Math.max(0, Math.min(q.bonus ? 10 : 9, old.step))
         : 0,
     };
+    if (old?.freshPerson) answerDraft.freshPerson = true;
+    if (old?.retryOf) answerDraft.retryOf = old.retryOf;
   }
   function saveAnswer() {
     store.answerDrafts[q.id] = structuredClone(answerDraft);
