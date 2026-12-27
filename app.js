@@ -2942,13 +2942,15 @@
     if (item.type === "boolean") {
       sheet(
         "编辑这道题",
-        `<form class="editor" id="edit-form"><label class="input-wrap">题干<textarea class="input" id="edit-prompt" maxlength="120" required>${esc(item.prompt)}</textarea></label><div class="edit-options" id="edit-options" aria-label="正确答案"><span class="field-label">正确答案</span><div class="choices boolean-choices">${item.options.map((o, j) => `<label class="choice ${item.answer === j ? "selected" : ""}"><input type="radio" name="edit-answer" value="${j}" ${item.answer === j ? "checked" : ""} hidden><span class="choice-letter" aria-hidden="true">${j === 0 ? "✓" : "✕"}</span><span class="choice-label">${esc(o)}</span></label>`).join("")}</div></div><button class="primary" type="submit">保存这道题${icon("check")}</button></form>`,
+        `<form class="editor" id="edit-form"><label class="input-wrap">题干<textarea class="input" id="edit-prompt" maxlength="120" required>${esc(item.prompt)}</textarea></label><div class="edit-options" id="edit-options" aria-label="正确答案"><span class="field-label">正确答案</span><div class="choices boolean-choices">${item.options.map((o, j) => `<label class="choice ${item.answer === j ? "selected" : ""}"><input type="radio" name="edit-answer" value="${j}" ${item.answer === j ? "checked" : ""} hidden><span class="choice-letter" aria-hidden="true">${j === 0 ? "✓" : "✕"}</span><span class="choice-label">${esc(o)}</span></label>`).join("")}</div></div></form>`,
+      '<div class="sheet-footer-actions sheet-pinned"><button class="primary" type="submit" form="edit-form">保存这道题' + icon("check") + '</button></div>',
       );
       return;
     }
     sheet(
       "编辑这道题",
-      `<form class="editor" id="edit-form"><label class="input-wrap">题干<textarea class="input" id="edit-prompt" maxlength="120" required>${esc(item.prompt)}</textarea></label><div class="edit-options" id="edit-options" aria-label="题目选项">${item.options.map((o, i) => editOptionField(o, i)).join("")}</div><button class="tool-btn add-option-button" type="button" data-action="add-option" ${item.options.length >= 4 ? "disabled" : ""}>${icon("plus")}添加选项</button><button class="primary" type="submit">保存这道题${icon("check")}</button></form>`,
+      `<form class="editor" id="edit-form"><label class="input-wrap">题干<textarea class="input" id="edit-prompt" maxlength="120" required>${esc(item.prompt)}</textarea></label><div class="edit-options" id="edit-options" aria-label="题目选项">${item.options.map((o, i) => editOptionField(o, i)).join("")}</div><button class="tool-btn add-option-button" type="button" data-action="add-option" ${item.options.length >= 4 ? "disabled" : ""}>${icon("plus")}添加选项</button></form>`,
+      '<div class="sheet-footer-actions sheet-pinned"><button class="primary" type="submit" form="edit-form">保存这道题' + icon("check") + '</button></div>',
     );
   }
   function editOptionField(value, index, canRemove = true) {
@@ -2979,7 +2981,7 @@
       presets = optionChoices(index);
     sheet(
       "点选备选，加入选项",
-      `<p class="sheet-note">现在有 ${selected.length} 个选项：${esc(selected.join("、"))}。点下面的备选可以加进来，最多 4 个。想删掉或改写选项，用下面的“编辑题干或选项”。</p>${presets.length ? `<div class="option-preset-list">${presets.map((value, presetIndex) => { const has = selected.some((item) => normalizeText(item) === normalizeText(value)); return `<button class="bank-item option-preset ${has ? "selected" : ""}" data-option-preset="${presetIndex}" aria-pressed="${has}" ${has || selected.length >= 4 ? "disabled" : ""}><span>${esc(value)}${has ? "（已在选项里）" : ""}</span>${icon(has ? "check" : "plus")}</button>`; }).join("")}</div>` : '<p class="sheet-note">这一题暂时没有预设备选。</p>'}`,
+      `<p class="sheet-note">现在有 ${selected.length} 个选项：${esc(selected.join("、"))}。点下面的备选可以加进来，最多 4 个。想删掉或改写选项，用下面的“编辑题干或选项”。</p>${presets.length ? `<div class="option-preset-list${presets.length > 8 ? " preset-grid" : ""}">${presets.map((value, presetIndex) => { const has = selected.some((item) => normalizeText(item) === normalizeText(value)); return `<button class="bank-item option-preset ${has ? "selected" : ""}" data-option-preset="${presetIndex}" aria-pressed="${has}" ${has || selected.length >= 4 ? "disabled" : ""}><span>${esc(value)}</span>${icon(has ? "check" : "plus")}</button>`; }).join("")}</div>` : '<p class="sheet-note">这一题暂时没有预设备选。</p>'}`,
       '<div class="sheet-footer-actions sheet-pinned"><button class="secondary" data-action="edit">' + icon("edit") + '编辑题干或选项</button><button class="primary" data-action="close-sheet">完成</button></div>',
     );
   }

@@ -470,3 +470,92 @@ button.primary:not(:disabled) { box-shadow: 0 4px 0 var(--primary-edge), 0 0 0 3
   .sheet-pinned { margin-top: 6px; padding-top: 6px; gap: 6px; }
   .sheet-pinned button { min-height: 42px; padding-block: 5px; }
 }
+
+/* fix21b: 360x560 short screens, every button fully visible */
+@media (max-height: 590px) {
+  .topbar { min-height: 38px; padding-block: 0; }
+  .brand { padding-block: 1px; }
+  .brand-icon { width: 28px; height: 29px; }
+  .brand small { margin-top: 1px; }
+  .topbar .icon-btn { min-height: 34px; padding-block: 4px; }
+  .app-footer button { min-height: 28px; padding-block: 2px; }
+  [data-page=home] { gap: 4px; padding-block: 2px 4px; }
+  .eyebrow { line-height: 1.2; }
+  .home-title { font-size: 1.5rem; line-height: 1.1; }
+  .title-row { margin-top: 2px; }
+  .home-mascots .avatar { width: 40px; margin-bottom: 6px; }
+  .demo-paper { padding-block: 6px 4px; }
+  .demo-top { padding-bottom: 4px; }
+  .demo-paper h2 { margin-block: 2px; font-size: .9375rem; }
+  .demo-options { gap: 2px 4px; }
+  .demo-option { padding-block: 2px; }
+  .demo-caption { margin-top: 4px; padding-top: 3px; }
+  .tiny-flow { line-height: 1.2; }
+  .home-actions { gap: 6px; }
+  .home-actions .primary, .home-actions .secondary { min-height: 42px; padding-block: 5px; }
+  .step-head { min-height: 34px; margin-bottom: 0; }
+  .step-head .back-btn, .step-head .counter { min-height: 34px; padding-block: 3px; }
+  .progress { margin: 2px 0 4px; }
+  .question-paper { padding: 6px 10px; }
+  .question-prompt { margin: 4px 0 6px; font-size: 1rem; }
+  .choices { gap: 4px; }
+  .choice { min-height: 36px; padding: 3px 8px; line-height: 1.35; }
+  .boolean-choices .choice { min-height: 60px; }
+  .question-tools { margin: 3px 0 0; padding-top: 1px; }
+  .question-tools .tool-btn { min-height: 32px; padding-block: 2px; }
+  .guide-step { padding-top: 2px; }
+  .action-bar { padding-block: 4px; }
+  .action-bar .primary, .action-bar .secondary { min-height: 42px; padding-block: 4px; }
+  .preset-chips { gap: 4px; margin-top: 4px; }
+  .preset-chip { min-height: 32px; padding: 3px 8px; }
+  .bonus-paper .tool-btn { margin-top: 2px; min-height: 32px; padding-block: 2px; }
+  .bonus-field { gap: 2px; }
+  .ticket-head { padding-block: 0; }
+  .ticket-head .avatar { width: 30px; height: 30px; }
+  .ladder-title { margin-top: 0; font-size: 1.2rem; }
+  .ladder-sub { margin: 0 0 2px; }
+  .tier { min-height: 26px; margin-block: 1px; }
+  .post-actions { margin-top: 4px; gap: 4px; padding-bottom: 2px; }
+  .post-actions .primary, .post-actions .secondary { min-height: 36px; padding-block: 4px; }
+  .result-ticket { padding: 6px 10px; }
+  .score-number { font-size: 2.1rem; }
+  .result-quote { margin-bottom: 2px; }
+  .result-bottom { padding: 4px 0 3px; }
+  .result-dots button { min-height: 34px; }
+  .bonus-result { margin-top: 2px; padding-block: 2px; min-height: 34px; }
+}
+
+/* fix21c: option presets and edit save fully visible */
+.option-preset-list.preset-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.preset-grid .option-preset { padding-inline: 8px; }
+.preset-grid .option-preset span { min-width: 0; }
+@media (max-height: 590px) {
+  .sheet { max-height: 100%; }
+  .sheet-head { padding-block: 2px 4px; }
+  .sheet .sheet-note { font-size: .75rem; line-height: 1.3; margin-top: 0; }
+  .option-preset-list { gap: 4px; }
+  .option-preset { min-height: 32px; padding: 4px 8px; }
+  .sheet-pinned { margin-top: 4px; padding-top: 4px; gap: 4px; }
+  .sheet-pinned button { min-height: 38px; padding-block: 4px; }
+  .editor { gap: 6px; }
+  .editor textarea, .editor .input-wrap textarea { min-height: 4.2em; }
+  .edit-options { gap: 6px; }
+  .editor-row .input { min-height: 38px; padding-block: 4px; }
+}
+
+/* fix21d: 320px wide screens keep ladder rows on one line */
+@media (max-width: 340px) {
+  .ticket-head { flex-wrap: nowrap; gap: 6px; }
+  .ticket-head span:not(.badge) { flex: 1 1 auto; min-width: 0; }
+  .ticket-head strong { font-size: .9375rem; }
+  .badge { font-size: .75rem; padding: 3px 6px; white-space: nowrap; }
+  .ladder-sub { font-size: .75rem; white-space: nowrap; }
+  .tier { flex-wrap: nowrap; gap: 6px; padding-inline: 8px; }
+  .tier-label { white-space: nowrap; }
+  .tier-place { flex: 0 1 auto; }
+  .guide { font-size: .75rem; }
+}
+@media (max-width: 340px) {
+  .tier-place strong { white-space: nowrap; }
+  .tier-label small { font-size: .6875rem; margin-left: 3px; }
+}
