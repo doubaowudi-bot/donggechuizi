@@ -4315,6 +4315,7 @@
     if (params.get("oc") === "1") {
       const expected = takeOcNonce();
       const genuine = Boolean(expected) && params.get("n") === expected;
+      if (genuine) adoptSiblingIdentity();
       if (genuine && params.get("own") === "1") remember(item, true);
       history.replaceState(null, "", location.pathname + hash);
       return false;
@@ -4447,6 +4448,50 @@
     }
     return false;
   }
+  // Carry the name and avatar filled on the other site back to this one.
+  // The owner check already visits the other site in this same tab, and
+  // window.name survives that round trip, so the identity travels in it.
+  const ID_PREFIX = "dgc-id:";
+  function putSiblingIdentity() {
+    try {
+      const person = knownPerson();
+      const accounts = readAccounts()
+        .filter((a) => a && normAccountName(a.nickname))
+        .slice(0, 12)
+        .map((a) => ({
+          nickname: normAccountName(a.nickname).slice(0, 24),
+          avatar: validAvatar(a.avatar) ? a.avatar : "",
+        }));
+      window.name = ID_PREFIX + JSON.stringify({ person, accounts });
+    } catch {}
+  }
+  function adoptSiblingIdentity() {
+    let msg = null;
+    try {
+      const n = window.name || "";
+      if (!n.startsWith(ID_PREFIX)) return;
+      window.name = "";
+      msg = JSON.parse(n.slice(ID_PREFIX.length));
+    } catch {
+      return;
+    }
+    if (!msg || typeof msg !== "object") return;
+    // This site already knows who is here; keep that person.
+    if (knownPerson()) return;
+    if (Array.isArray(msg.accounts)) {
+      for (const a of msg.accounts.slice(0, 12).reverse())
+        if (a && normAccountName(a.nickname)) rememberAccount(a.nickname, a.avatar);
+    }
+    const p = msg.person;
+    if (p && normAccountName(p.nickname)) {
+      store.profile = {
+        nickname: normAccountName(p.nickname).slice(0, 24),
+        avatar: validAvatar(p.avatar) ? p.avatar : "",
+      };
+      rememberAccount(store.profile.nickname, store.profile.avatar);
+      save();
+    }
+  }
   async function answerOwnerCheck() {
     const params = new URLSearchParams(location.search);
     if (params.get("oc") !== "check") return false;
@@ -4473,6 +4518,7 @@
       } catch {}
     }
     const nonce = params.get("n") || "";
+    putSiblingIdentity();
     location.replace(
       target +
         "?oc=1&own=" +
