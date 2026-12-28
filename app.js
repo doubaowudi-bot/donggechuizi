@@ -2762,6 +2762,12 @@
   function readyView() {
     return `<div class="ready-view"><div class="ready-envelope" aria-hidden="true"><span class="envelope-back"></span><span class="envelope-paper">${avatar(q.ownerAvatar)}<b class="envelope-name${Array.from(q.ownerName).length > 16 ? " xlong" : Array.from(q.ownerName).length > 8 ? " long" : ""}">${esc(q.ownerName)} 的卷子</b><small>${q.bonus ? "十 道 正 题 ＋ 附 加 题" : "共 十 道 题"}</small></span><span class="envelope-front"></span><span class="seal">${icon("check")}</span></div><h1>卷子封好，等人来猜。</h1><p class="owner-note">祝你期末不挂科，也祝你猜得懂我。</p>${primary("邀请朋友来猜", "share")}<p class="guide">点「邀请朋友来猜」，把海报或链接发给朋友</p><button class="mini-link" data-action="ladder">查看天梯${icon("upRight")}</button></div>`;
   }
+  function moreActionsSheet() {
+    sheet(
+      "更多",
+      `<p class="sheet-note">分享这份卷子、再猜一次，或换个人来答。</p><div class="more-actions"><button class="secondary" data-action="share">${icon("share")}分享卷子</button><button class="secondary" data-action="retry">${answerInProgress() ? "继续答题" : "再猜一次"}</button><button class="secondary" data-action="other-person">换个人答题</button></div>`,
+    );
+  }
   function ladderView() {
     const rows = attempts(),
       last = latest(),
@@ -2774,7 +2780,7 @@
       })
       .join(
         "",
-      )}</div><div class="post-actions">${quizIsMine() ? `<p class="guide">${rows.length ? "朋友的成绩在上面，点「邀请朋友来猜」继续邀请" : "还没有人答题，点「邀请朋友来猜」发给朋友"}</p>${primary("邀请朋友来猜", "share")}<button class="mini-link" data-action="ready">返回我的卷子</button>` : last ? `<p class="guide">看对错点「${attemptHere() ? "我的答卷" : "最近答卷"}」，出自己的卷子点「我也要出题」</p>${primary("我也要出题", "new-quiz")}<div class="two-buttons"><button class="secondary" data-action="result">${attemptHere() ? "我的答卷" : "最近答卷"}</button><button class="secondary" data-action="share">${icon("share")}分享卷子</button></div><div class="two-buttons"><button class="secondary" data-action="retry">${answerInProgress() ? "继续答题" : "再猜一次"}</button><button class="secondary" data-action="other-person">换个人答题</button></div>` : `<p class="guide">点「去答题」，猜猜 TA 会怎么选</p>${primary("去答题", "start-answer")}`}</div>`;
+      )}</div><div class="post-actions">${quizIsMine() ? `<p class="guide">${rows.length ? "朋友的成绩在上面，点「邀请朋友来猜」继续邀请" : "还没有人答题，点「邀请朋友来猜」发给朋友"}</p>${primary("邀请朋友来猜", "share")}<button class="mini-link" data-action="ready">返回我的卷子</button>` : last ? `<p class="guide">看对错点「${attemptHere() ? "我的答卷" : "最近答卷"}」，出自己的卷子点「我也要出题」</p>${primary("我也要出题", "new-quiz")}<div class="two-buttons ladder-pair"><button class="secondary" data-action="result">${attemptHere() ? "我的答卷" : "最近答卷"}</button><button class="secondary" data-action="more-actions" aria-haspopup="dialog">更多</button></div>` : `<p class="guide">点「去答题」，猜猜 TA 会怎么选</p>${primary("去答题", "start-answer")}`}</div>`;
   }
   function resultView() {
     const score = attempt.score,
@@ -3755,6 +3761,9 @@
         break;
       case "answer-identity":
         go("answer-identity");
+        break;
+      case "more-actions":
+        moreActionsSheet();
         break;
       case "result":
         attempt = attempt || latest();

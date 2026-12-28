@@ -559,3 +559,18 @@ button.primary:not(:disabled) { box-shadow: 0 4px 0 var(--primary-edge), 0 0 0 3
   .tier-place strong { white-space: nowrap; }
   .tier-label small { font-size: .6875rem; margin-left: 3px; }
 }
+
+/* fix22: fewer buttons on the finished ladder; secondary actions live in 更多 */
+.ladder-pair { gap: 12px; }
+.more-actions { display: grid; gap: 12px; margin-top: 10px; }
+.more-actions .secondary { width: 100%; min-height: 48px; }
+@media (max-height: 680px) {
+  .post-actions { gap: 10px; }
+  .post-actions .primary, .post-actions .secondary { min-height: 46px; padding-block: 6px; }
+}
+@media (max-height: 590px) {
+  .post-actions { gap: 8px; }
+  .post-actions .primary, .post-actions .secondary { min-height: 44px; padding-block: 6px; }
+  .more-actions { gap: 10px; }
+  .more-actions .secondary { min-height: 44px; }
+}
