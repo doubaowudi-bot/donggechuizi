@@ -905,8 +905,69 @@
   const id = () =>
     crypto.randomUUID?.() ||
     `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-  const cat =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="0" fill="#f0eadd"/><path d="M25 44V24l18 11h14l18-11v20c6 5 9 11 9 18 0 16-15 24-34 24S16 78 16 62c0-7 3-13 9-18Z" fill="#fffdf6" stroke="#343833" stroke-width="3.5" stroke-linejoin="round"/><path d="M36 55v5m28-5v5" stroke="#343833" stroke-width="4" stroke-linecap="round"/><path d="m46 66 4 3 4-3m-4 3v5" stroke="#343833" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 62h9m44 0h9M20 70h8m44 0h8" stroke="#343833" stroke-width="2" stroke-linecap="round"/></svg>';
+  const ink = "#111111";
+  const stroke = 'stroke="#111111" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"';
+  function animalSvg(index) {
+    const bgs = ["#ffde59", "#ff8db5", "#b6f25c", "#8fd0ff", "#ffb347", "#c9a0ff"];
+    const bg = bgs[index] || bgs[0];
+    let shape = "";
+    if (index === 1) {
+      // 草莓兔
+      shape =
+        '<ellipse cx="34" cy="26" rx="8" ry="18" fill="#ffffff" ' + stroke + '/>' +
+        '<ellipse cx="66" cy="26" rx="8" ry="18" fill="#ffffff" ' + stroke + '/>' +
+        '<ellipse cx="34" cy="28" rx="3.5" ry="11" fill="#ff6b9d"/>' +
+        '<ellipse cx="66" cy="28" rx="3.5" ry="11" fill="#ff6b9d"/>' +
+        '<ellipse cx="50" cy="60" rx="30" ry="26" fill="#ffffff" ' + stroke + '/>' +
+        '<rect x="36" y="52" width="6" height="10" fill="#111"/>' +
+        '<rect x="58" y="52" width="6" height="10" fill="#111"/>' +
+        '<path d="M44 70h12l-6 6z" fill="#111"/>';
+    } else if (index === 2) {
+      // 薄荷蛙
+      shape =
+        '<circle cx="32" cy="34" r="13" fill="#7ed957" ' + stroke + '/>' +
+        '<circle cx="68" cy="34" r="13" fill="#7ed957" ' + stroke + '/>' +
+        '<circle cx="32" cy="34" r="5" fill="#111"/>' +
+        '<circle cx="68" cy="34" r="5" fill="#111"/>' +
+        '<ellipse cx="50" cy="60" rx="34" ry="26" fill="#7ed957" ' + stroke + '/>' +
+        '<path d="M36 66h28" stroke="#111" stroke-width="5" stroke-linecap="square"/>';
+    } else if (index === 3) {
+      // 蓝鲸鱼
+      shape =
+        '<path d="M16 58c0-22 18-32 38-26 16 5 16 18 22 20l16-12c4 16-2 24-14 26-8 16-50 20-62-8Z" fill="#3da5ff" ' + stroke + '/>' +
+        '<path d="M34 74h30" stroke="#ffffff" stroke-width="6" stroke-linecap="square"/>' +
+        '<rect x="40" y="50" width="7" height="7" fill="#111"/>' +
+        '<path d="M48 22v-8m-8 4h16" stroke="#111" stroke-width="4" stroke-linecap="square"/>';
+    } else if (index === 4) {
+      // 蜜糖熊
+      shape =
+        '<circle cx="26" cy="32" r="12" fill="#c47a2c" ' + stroke + '/>' +
+        '<circle cx="74" cy="32" r="12" fill="#c47a2c" ' + stroke + '/>' +
+        '<ellipse cx="50" cy="58" rx="32" ry="28" fill="#e08a2c" ' + stroke + '/>' +
+        '<ellipse cx="50" cy="68" rx="12" ry="9" fill="#ffe0a3" ' + stroke + '/>' +
+        '<rect x="36" y="50" width="6" height="9" fill="#111"/>' +
+        '<rect x="58" y="50" width="6" height="9" fill="#111"/>' +
+        '<rect x="46" y="64" width="8" height="6" fill="#111"/>';
+    } else if (index === 5) {
+      // 紫薯猫
+      shape =
+        '<path d="M18 46 22 18 42 34h16l20-16 4 28c6 7 8 18 1 27-10 14-52 14-62 0-7-9-6-20-3-27Z" fill="#9b5de5" ' + stroke + '/>' +
+        '<path d="m26 30 8 7-8 5m48-12-8 7 8 5" fill="#ff8db5" stroke="#111" stroke-width="3" stroke-linejoin="miter"/>' +
+        '<rect x="34" y="52" width="6" height="10" fill="#111"/>' +
+        '<rect x="60" y="52" width="6" height="10" fill="#111"/>' +
+        '<path d="M44 70h12l-6 6z" fill="#111"/>';
+    } else {
+      // 奶油猫
+      shape =
+        '<path d="M22 44 24 20 42 34h16l18-14 3 24c6 6 8 16 2 25-9 15-50 15-60 0-6-9-5-19 1-25Z" fill="#fff4c2" ' + stroke + '/>' +
+        '<path d="m28 30 8 6-8 5m44-11-8 6 8 5" fill="#ff8db5" stroke="#111" stroke-width="3" stroke-linejoin="miter"/>' +
+        '<rect x="34" y="52" width="6" height="10" fill="#111"/>' +
+        '<rect x="60" y="52" width="6" height="10" fill="#111"/>' +
+        '<path d="M44 70h12l-6 6z" fill="#111"/>' +
+        '<path d="M16 62h12M16 70h10M72 62h12M74 70h10" stroke="#111" stroke-width="4" stroke-linecap="square"/>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="' + bg + '"/>' + shape + '</svg>';
+  }
   const animalNames = [
     "奶油猫",
     "草莓兔",
@@ -915,58 +976,6 @@
     "蜜糖熊",
     "紫薯猫",
   ];
-  const animalColors = [
-    ["#fff1d1", "#f8ce7d"],
-    ["#ffe1e8", "#fffaf7"],
-    ["#dff0d3", "#b4d58b"],
-    ["#ddedff", "#97c8f1"],
-    ["#f4e4d9", "#cda789"],
-    ["#eee4fb", "#d2b4eb"],
-  ];
-  function animalSvg(index) {
-    const [bg, fill] = animalColors[index] || animalColors[0];
-    const eyes =
-      '<path d="M38 53v3m24-3v3" stroke="#51483f" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="61" rx="5" ry="3" fill="#ec9e9c" opacity=".7"/><ellipse cx="70" cy="61" rx="5" ry="3" fill="#ec9e9c" opacity=".7"/>';
-    let shape = "";
-    if (index === 1)
-      shape =
-        '<ellipse cx="36" cy="28" rx="9" ry="19" fill="' +
-        fill +
-        '"/><ellipse cx="64" cy="28" rx="9" ry="19" fill="' +
-        fill +
-        '"/><ellipse cx="36" cy="28" rx="3" ry="12" fill="#f4bdcb"/><ellipse cx="64" cy="28" rx="3" ry="12" fill="#f4bdcb"/><ellipse cx="50" cy="59" rx="32" ry="27" fill="' +
-        fill +
-        '"/>';
-    else if (index === 2)
-      shape =
-        '<circle cx="32" cy="36" r="14" fill="' +
-        fill +
-        '"/><circle cx="68" cy="36" r="14" fill="' +
-        fill +
-        '"/><ellipse cx="50" cy="58" rx="36" ry="28" fill="' +
-        fill +
-        '"/><path d="M38 65q12 10 24 0" stroke="#688a47" stroke-width="3" stroke-linecap="round" fill="none"/>';
-    else if (index === 3)
-      shape =
-        '<path d="M17 60c-1-22 18-32 37-26 17 5 17 20 21 22l14-12c6 17-2 25-15 27-8 18-52 21-57-11Z" fill="' +
-        fill +
-        '"/><path d="M33 76q18 9 31-1" stroke="#fffaf4" stroke-width="7" stroke-linecap="round"/><path d="M46 28v-9m-7 4 7-4 7 4" stroke="#75b8e7" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="52" r="3" fill="#51483f"/><path d="M48 63q5 5 10 0" stroke="#51483f" stroke-width="2.5" stroke-linecap="round" fill="none"/>';
-    else if (index === 4)
-      shape =
-        '<circle cx="26" cy="34" r="13" fill="' +
-        fill +
-        '"/><circle cx="74" cy="34" r="13" fill="' +
-        fill +
-        '"/><ellipse cx="50" cy="57" rx="34" ry="29" fill="' +
-        fill +
-        '"/><ellipse cx="50" cy="66" rx="13" ry="10" fill="#f6e6ce"/>';
-    else
-      shape =
-        '<path d="M20 48 22 21 42 34h16l20-13 2 27c6 7 7 20 0 28-10 15-50 15-60 0-7-8-6-21 0-28Z" fill="' +
-        fill +
-        '"/><path d="m27 31 9 7-9 5m46-12-9 7 9 5" fill="#edae9f"/>';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="0" fill="${bg}"/>${shape}${index === 3 ? "" : eyes}${[0, 1, 4, 5].includes(index) ? '<path d="m46 64 4 3 4-3m-4 3v5" stroke="#51483f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}</svg>`;
-  }
   const defaultAvatar = `data:image/svg+xml,${encodeURIComponent(animalSvg(0))}`;
   const validAvatar = (p) =>
     validPhoto(p) || (typeof p === "string" && /^animal:[0-5]$/.test(p));

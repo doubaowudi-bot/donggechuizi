@@ -1140,7 +1140,7 @@ p.guide::before {
   width: 1.15em;
   height: 1.15em;
   margin-right: .4em;
-  border-radius: 50%;
+  border-radius: 0;
   background: #111;
   color: #fff6d6;
   font: 700 .7rem/1.15em Arial, sans-serif;
