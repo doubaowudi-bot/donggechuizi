@@ -906,7 +906,7 @@
     crypto.randomUUID?.() ||
     `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
   const cat =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="30" fill="#f0eadd"/><path d="M25 44V24l18 11h14l18-11v20c6 5 9 11 9 18 0 16-15 24-34 24S16 78 16 62c0-7 3-13 9-18Z" fill="#fffdf6" stroke="#343833" stroke-width="3.5" stroke-linejoin="round"/><path d="M36 55v5m28-5v5" stroke="#343833" stroke-width="4" stroke-linecap="round"/><path d="m46 66 4 3 4-3m-4 3v5" stroke="#343833" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 62h9m44 0h9M20 70h8m44 0h8" stroke="#343833" stroke-width="2" stroke-linecap="round"/></svg>';
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="0" fill="#f0eadd"/><path d="M25 44V24l18 11h14l18-11v20c6 5 9 11 9 18 0 16-15 24-34 24S16 78 16 62c0-7 3-13 9-18Z" fill="#fffdf6" stroke="#343833" stroke-width="3.5" stroke-linejoin="round"/><path d="M36 55v5m28-5v5" stroke="#343833" stroke-width="4" stroke-linecap="round"/><path d="m46 66 4 3 4-3m-4 3v5" stroke="#343833" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 62h9m44 0h9M20 70h8m44 0h8" stroke="#343833" stroke-width="2" stroke-linecap="round"/></svg>';
   const animalNames = [
     "奶油猫",
     "草莓兔",
@@ -965,7 +965,7 @@
         '<path d="M20 48 22 21 42 34h16l20-13 2 27c6 7 7 20 0 28-10 15-50 15-60 0-7-8-6-21 0-28Z" fill="' +
         fill +
         '"/><path d="m27 31 9 7-9 5m46-12-9 7 9 5" fill="#edae9f"/>';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="32" fill="${bg}"/>${shape}${index === 3 ? "" : eyes}${[0, 1, 4, 5].includes(index) ? '<path d="m46 64 4 3 4-3m-4 3v5" stroke="#51483f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="0" fill="${bg}"/>${shape}${index === 3 ? "" : eyes}${[0, 1, 4, 5].includes(index) ? '<path d="m46 64 4 3 4-3m-4 3v5" stroke="#51483f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}</svg>`;
   }
   const defaultAvatar = `data:image/svg+xml,${encodeURIComponent(animalSvg(0))}`;
   const validAvatar = (p) =>
@@ -3048,15 +3048,40 @@
     canvas.height = 3840;
     const ctx = canvas.getContext("2d");
     ctx.scale(2, 2);
-    const template = await loadPosterImage("./assets/invite-template.webp");
-    ctx.drawImage(template, 0, 0, 1080, 1920);
-    const text = (value, x, y, size = 18, weight = 400, color = "#1d3047") => {
-      ctx.font = `${weight} ${size}px "Quiz Sans SC", sans-serif`;
+    // Neo-brutalism poster, drawn directly. QR position and encoding stay unchanged.
+    const INK = "#111111";
+    ctx.fillStyle = "#fff6d6";
+    ctx.fillRect(0, 0, 1080, 1920);
+    ctx.strokeStyle = "rgba(17,17,17,0.10)";
+    ctx.lineWidth = 2;
+    for (let gx = 0; gx <= 1080; gx += 40) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 1920); ctx.stroke();
+    }
+    for (let gy = 0; gy <= 1920; gy += 40) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1080, gy); ctx.stroke();
+    }
+    const block = (x, y, w, h, fill, shadow = 12, bw = 6) => {
+      if (shadow) {
+        ctx.fillStyle = INK;
+        ctx.fillRect(x + shadow, y + shadow, w, h);
+      }
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, w, h);
+      ctx.lineWidth = bw;
+      ctx.strokeStyle = INK;
+      ctx.strokeRect(x + bw / 2, y + bw / 2, w - bw, h - bw);
+    };
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(20, 20, 1040, 1880);
+
+    const text = (value, x, y, size = 18, weight = 400, color = INK) => {
+      ctx.font = weight + " " + size + 'px "Quiz Sans SC", sans-serif';
       ctx.fillStyle = color;
       ctx.fillText(value, x, y);
     };
     const fit = (value, maxWidth, size, weight = 400) => {
-      ctx.font = `${weight} ${size}px "Quiz Sans SC", sans-serif`;
+      ctx.font = weight + " " + size + 'px "Quiz Sans SC", sans-serif';
       let chars = Array.from(String(value));
       if (ctx.measureText(chars.join("")).width <= maxWidth)
         return chars.join("");
@@ -3067,22 +3092,86 @@
         chars.pop();
       return chars.join("") + "…";
     };
-    // Match the original HTML's rotated exam without changing the poster layout.
-    ctx.save();
-    ctx.translate(74 + 609 / 2, 527.296875 + 760 / 2);
-    ctx.rotate((-1.5 * Math.PI) / 180);
-    ctx.translate(-609 / 2, -760 / 2);
+
+    block(64, 60, 236, 70, "#ff6b9d", 8, 5);
+    text("期末特别卷", 88, 108, 34, 800);
+    block(760, 60, 256, 70, "#ffffff", 8, 5);
+    text("10 道正题", 800, 108, 34, 800);
+
+    text("懂个锤子", 64, 270, 128, 900);
+    ctx.font = '900 128px "Quiz Sans SC", sans-serif';
+    const brandW = ctx.measureText("懂个锤子").width;
+    ctx.fillStyle = "#ff8db5";
+    ctx.fillRect(64 + brandW + 28, 196, 250, 96);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(64 + brandW + 31, 199, 244, 90);
+    text("不挂科", 64 + brandW + 52, 270, 72, 900);
+
+    text("你出题，朋友猜。", 64, 400, 84, 900);
+    text("十道题，一份只属于你的默契卷。", 64, 466, 36, 500);
+
+    block(64, 520, 952, 250, "#ffffff", 14, 6);
     const portrait = await loadPosterImage(avatarSource(item.ownerAvatar));
     ctx.save();
     ctx.beginPath();
-    ctx.arc(89, 151, 38, 0, Math.PI * 2);
+    ctx.rect(100, 560, 170, 170);
     ctx.clip();
-    ctx.drawImage(portrait, 51, 113, 76, 76);
+    ctx.drawImage(portrait, 100, 560, 170, 170);
     ctx.restore();
-    text("出题人", 131, 158, 16);
-    text(fit(item.ownerName, 222, 24, 700), 182, 162, 24, 700);
-    text(fit("答题人　朋友的你", 145, 16, 500), 435, 158, 16, 500);
-    ctx.restore();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(100, 560, 170, 170);
+    text("出题人", 306, 612, 32, 700);
+    text(fit(item.ownerName, 640, 64, 900), 306, 690, 64, 900);
+    text("答题人：朋友的你", 306, 740, 30, 500);
+
+    block(64, 820, 600, 560, "#ffffff", 14, 6);
+    block(92, 848, 250, 58, "#ffde59", 0, 5);
+    text("示例 · 判断题", 112, 890, 30, 800);
+    text("01 / 10", 540, 890, 30, 800);
+    text("我不会翘课。", 100, 990, 52, 900);
+    block(100, 1030, 250, 150, "#ffffff", 8, 5);
+    block(380, 1030, 250, 150, "#ffd0e0", 8, 5);
+    text("✓", 196, 1110, 64, 900);
+    text("✕", 476, 1110, 64, 900);
+    text("是", 204, 1160, 32, 800);
+    text("否", 484, 1160, 32, 800);
+    text("选好了，等朋友来猜。", 100, 1330, 34, 700);
+
+    block(704, 820, 312, 560, "#ffffff", 14, 6);
+    text("不挂科天梯", 728, 890, 40, 900);
+    const tiersPoster = [
+      ["保送区", "90—100", "#ffde59"],
+      ["稳过区", "70—80", "#cceaff"],
+      ["擦线区", "50—60", "#ffffff"],
+      ["补考区", "30—40", "#ffd0e0"],
+      ["重修区", "0—20", "#ffffff"],
+    ];
+    tiersPoster.forEach(([name, range, fill], i) => {
+      const ty = 920 + i * 86;
+      ctx.fillStyle = fill;
+      ctx.fillRect(728, ty, 264, 74);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = INK;
+      ctx.strokeRect(730, ty + 2, 260, 70);
+      text(name, 744, ty + 48, 30, 800);
+      ctx.font = '700 24px "Quiz Sans SC", sans-serif';
+      const rw = ctx.measureText(range).width;
+      text(range, 976 - rw, ty + 47, 24, 700);
+    });
+
+    const steps = ["出题人填昵称", "封好卷子", "发给朋友", "朋友来猜"];
+    steps.forEach((label, i) => {
+      const sx = 64 + i * 244;
+      block(sx, 1430, 214, 84, i === 3 ? "#b6f25c" : "#ffde59", 8, 5);
+      text(label, sx + 22, 1484, 30, 800);
+    });
+
+    text("这次，考考谁真的懂你。", 64, 1640, 52, 900);
+    text("长按识别二维码，开始答题", 64, 1710, 36, 700);
+    text("也可以把链接发给朋友", 64, 1766, 32, 500);
+
     // Fill the template frame's inner square. No quiet-zone padding and no extra white border.
     const x = 784,
       y = 1638,
@@ -3112,6 +3201,15 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(x, y, side, side);
     ctx.drawImage(qr, x, y, side, side);
+    ctx.restore();
+    // Black frame sits outside the QR square. It does not add white margin or change modules.
+    ctx.save();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#111111";
+    ctx.strokeRect(x - 6, y - 6, side + 12, side + 12);
+    ctx.fillStyle = "#111111";
+    ctx.fillRect(x + side + 6, y + 6, 8, side + 8);
+    ctx.fillRect(x + 6, y + side + 6, side + 8, 8);
     ctx.restore();
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/png"),
